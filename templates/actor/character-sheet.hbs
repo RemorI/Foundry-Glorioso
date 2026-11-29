@@ -1,0 +1,726 @@
+{{!--
+  Character sheet — markup mirrors the canonical Figma reference
+  (character-sheet.jsx + Theme Explorations .sh-* classes).
+
+  Tabs nav uses `data-tab`/`data-group` + `data-action="vttforgeTab"` so
+  BaseActorSheet's default tab action routes clicks. `context.tabs.primary`
+  is auto-populated by BaseActorSheet's _prepareContext.
+
+  `<img data-edit="img">` is handled by DocumentSheetV2's built-in editImage
+  action. `<prose-mirror>` is Foundry's rich text element for biography.
+--}}
+{{!--
+  No <form> here. The sheet bases set `tag: 'form'`, so the application
+  element already is one, and a nested form owns the fields inside it: the
+  submit would read the outer element, find nothing, and drop every edit when
+  the window closes. `vttforge audit` reports this as VTTF-AUDIT-008.
+--}}
+
+<div class="sheet-body-root sh-layout">
+
+  {{!-- LEFT PANEL --}}
+  <aside class="sh-sidebar">
+    <div class="sh-logo">
+      <i class="fa-solid fa-star"></i>
+      <span>GLORIOSO</span>
+    </div>
+
+    <section class="sh-sidebar-section">
+      <h3 class="sh-section-title">Recursos</h3>
+
+      <div class="sh-resource">
+        <label>Puntos de vida</label>
+        <div class="sh-resource-values">
+          <input type="number"
+                 name="system.health.value"
+                 value="{{system.health.value}}"
+                 min="0" />
+          <span>/ {{effective.healthMax}}</span>
+        </div>
+      </div>
+
+      <div class="sh-resource">
+        <label>Puntos de Clase</label>
+        <div class="sh-resource-values">
+          <input type="number"
+                name="system.power.value"
+                value="{{system.power.value}}"
+                min="0"
+                max="{{system.power.max}}" />
+          <span>/ {{system.power.max}}</span>
+        </div>
+      </div>
+
+      <div class="sh-sidebar-section">
+        <div class="sh-rest-actions">
+          {{!-- Botón Short Rest --}}
+          <button type="button" class="sh-action" data-action="shortRest">
+            <span>Short Rest</span>
+          </button>
+
+          {{!-- Botón Long Rest --}}
+          <button type="button" class="sh-action" data-action="longRest">
+            <span>Long Rest</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sh-resource sh-skillcheck">
+        <label>Skillcheck</label>
+
+        <select class="sh-skillcheck-select">
+          <option value="acrobatics">Acrobatics (DEX)</option>
+          <option value="athletics">Athletics (STR)</option>
+          <option value="bluff">Bluff (CHA)</option>
+          <option value="culture">Culture (INT)</option>
+          <option value="disguise">Disguise (CHA)</option>
+          <option value="diplomacy">Diplomacy (CHA)</option>
+          <option value="engineering">Engineering (INT)</option>
+          <option value="informatics">Informatics (INT)</option>
+          <option value="intimidate">Intimidate (CHA)</option>
+          <option value="lifeScience">Life Science (INT)</option>
+          <option value="medicine">Medicine (INT)</option>
+          <option value="mysticism">Mysticism (WIS)</option>
+          <option value="perception">Perception (WIS)</option>
+          <option value="physicalScience">Physical Science (INT)</option>
+          <option value="piloting">Piloting (DEX)</option>
+          <option value="profession-str">Profession (STR)</option>
+          <option value="profession-dex">Profession (DEX)</option>
+          <option value="profession-con">Profession (CON)</option>
+          <option value="profession-int">Profession (INT)</option>
+          <option value="profession-wis">Profession (WIS)</option>
+          <option value="profession-cha">Profession (CHA)</option>
+          <option value="sleightOfHand">Sleight of Hand (DEX)</option>
+          <option value="stealth">Stealth (DEX)</option>
+          <option value="survival">Survival (WIS)</option>
+        </select>
+
+        <button type="button"
+                class="sh-action"
+                data-action="rollSkillcheck">
+          <i class="fa-solid fa-dice-d20"></i>
+          <span>Roll Skillcheck</span>
+        </button>
+      </div>
+
+      <div class="sh-sidebar-section">
+        <h3 class="sh-section-title">Defensas</h3>
+
+        <div class="sh-defense-grid">
+          <div class="sh-defense">
+            <span class="sh-defense-label">Evasión</span>
+            <span class="sh-defense-value">{{effective.defenses.evasion}}</span>
+          </div>
+
+          <div class="sh-defense">
+            <span class="sh-defense-label">RF</span>
+            <span class="sh-defense-value">{{effective.defenses.RF}}</span>
+          </div>
+
+          <div class="sh-defense">
+            <span class="sh-defense-label">RE</span>
+            <span class="sh-defense-value">{{effective.defenses.RE}}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh-sidebar-section">
+        <button type="button"
+                class="sh-action sh-initiative"
+                data-action="rollInitiative">
+          <i class="fa-solid fa-dice-d20"></i>
+          <span>Iniciativa</span>
+        </button>
+      </div>
+
+      <div class="sh-sidebar-section">
+        <h3 class="sh-section-title">Salvaciones</h3>
+
+        <div class="sh-saving-throws">
+          <button
+            type="button"
+            class="sh-action sh-saving-throw"
+            data-action="rollFortitude"
+          >
+            Fortitude ({{numberFormat effective.savingThrows.fortitude sign=true}})
+          </button>
+
+          <button
+            type="button"
+            class="sh-action sh-saving-throw"
+            data-action="rollReflex"
+          >
+            Reflex ({{numberFormat effective.savingThrows.reflex sign=true}})
+          </button>
+
+          <button
+            type="button"
+            class="sh-action sh-saving-throw"
+            data-action="rollWill"
+          >
+            Will ({{numberFormat effective.savingThrows.will sign=true}})
+          </button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  {{!-- RIGHT PANEL --}}
+  <main class="sh-main">
+
+    {{!-- CHARACTER HEADER --}}
+    <header class="sh-head">
+      <div class="sh-id">
+        <div class="sh-id-top">
+          <input class="sh-name"
+                type="text"
+                name="name"
+                value="{{actor.name}}"
+                placeholder="{{localize 'GLORIOSO.Sheet.NamePlaceholder'}}" />
+
+          <div class="sh-sub">
+            <span>Nivel</span>
+            <input type="number"
+                  name="system.level"
+                  value="{{system.level}}"
+                  min="1"
+                  max="20" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {{!-- TABS --}}
+    <nav class="sh-tabs" data-group="primary">
+      {{#each tabs.primary as |tab|}}
+        <button type="button"
+                class="sh-tab {{#if tab.active}}on{{/if}}"
+                data-tab="{{tab.id}}"
+                data-group="primary"
+                data-action="vttforgeTab"
+                title="{{tab.label}}">
+          {{#if tab.icon}}<i class="{{tab.icon}}"></i>{{/if}}
+          <span>{{tab.label}}</span>
+        </button>
+      {{/each}}
+    </nav>
+
+    {{!-- TAB CONTENT --}}
+    <section class="sh-body">
+      
+      {{!-- CHARACTER --}}
+      <section class="tab character {{tabs.primary.character.cssClass}}" data-tab="character" data-group="primary">
+
+        {{!-- IDENTITY --}}
+        <section class="sh-character-identity">
+          <h3 class="sh-section-title">Identidad</h3>
+
+          <div class="sh-identity-layout">
+            <div class="sh-identity-portrait">
+              <img src="{{actor.img}}"
+                  alt="{{actor.name}}"
+                  data-edit="img" />
+            </div>
+
+            <div class="sh-identity-content">
+
+              <div class="sh-tags">
+                {{#each system.tags as |tag|}}
+                  <span class="sh-tag">{{tag}}</span>
+                {{/each}}
+
+                {{#each passiveTags as |tag|}}
+                  <span class="sh-tag sh-tag-passive" title="Capacidad pasiva">
+                    {{tag}}
+                  </span>
+                {{/each}}
+              </div>
+
+              <div class="sh-identity-fields">
+
+                <label class="sh-field">
+                  <span>Especie</span>
+                  <input type="text"
+                        name="system.identity.species.name"
+                        value="{{system.identity.species.name}}" />
+                  <input type="hidden"
+                        name="system.identity.species.uuid"
+                        value="{{system.identity.species.uuid}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Subespecie</span>
+                  <input type="text"
+                        name="system.identity.subspecies.name"
+                        value="{{system.identity.subspecies.name}}" />
+                  <input type="hidden"
+                        name="system.identity.subspecies.uuid"
+                        value="{{system.identity.subspecies.uuid}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Velocidad</span>
+                  <input type="number"
+                        name="system.speed"
+                        value="{{effective.speed}}"
+                        min="0" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Tamaño</span>
+                  <input type="text"
+                        name="system.identity.size"
+                        value="{{system.identity.size}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Clase</span>
+                  <input type="text"
+                        name="system.identity.class.name"
+                        value="{{system.identity.class.name}}" />
+                  <input type="hidden"
+                        name="system.identity.class.uuid"
+                        value="{{system.identity.class.uuid}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Trasfondo</span>
+                  <input type="text"
+                        name="system.identity.background.name"
+                        value="{{system.identity.background.name}}" />
+                  <input type="hidden"
+                        name="system.identity.background.uuid"
+                        value="{{system.identity.background.uuid}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Alineamiento</span>
+                  <input type="text"
+                        name="system.identity.alignment"
+                        value="{{system.identity.alignment}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Género</span>
+                  <input type="text"
+                        name="system.identity.gender"
+                        value="{{system.identity.gender}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Deidad</span>
+                  <input type="text"
+                        name="system.identity.deity.name"
+                        value="{{system.identity.deity.name}}" />
+                  <input type="hidden"
+                        name="system.identity.deity.uuid"
+                        value="{{system.identity.deity.uuid}}" />
+                </label>
+
+                <label class="sh-field">
+                  <span>Origen</span>
+                  <input type="text"
+                        name="system.identity.origin"
+                        value="{{system.identity.origin}}" />
+                </label>
+
+              </div>
+              {{#if effective.senses.darkvision}}
+                <div class="sh-tags">
+                  <span class="sh-tag">
+                    Visión nocturna: {{effective.senses.darkvision}} pies
+                  </span>
+                </div>
+              {{/if}}
+            </div>
+          </div>
+        </section>
+
+        
+        {{!-- ABILITY MODIFIERS --}}
+        <section class="sh-character-section">
+          <h3 class="sh-section-title">Características · Modificadores</h3>
+
+          <div class="sh-abilities">
+            {{#each abilities as |ability|}}
+              <div class="sh-abil modifier">
+                <div class="lbl" title="{{ability.label}}">
+                  {{ability.key}}
+                </div>
+
+                <button type="button"
+                        class="mod mod-value sh-abil-roll"
+                        data-action="rollAbility"
+                        data-ability="{{ability.key}}"
+                        title="{{localize 'GLORIOSO.Sheet.Roll.label'}}">
+                  {{numberFormat ability.mod sign=true}}
+                </button>
+
+                <small class="mod-caption">Modificador</small>
+              </div>
+            {{/each}}
+          </div>
+        </section>
+
+        {{!-- ABILITY SCORES --}}
+        <section class="sh-character-section">
+          <h3 class="sh-section-title">Características · Valores totales</h3>
+
+          <div class="sh-abilities">
+            {{#each abilities as |ability|}}
+              <div class="sh-abil">
+                <div class="lbl" title="{{ability.label}}">
+                  {{ability.key}}
+                </div>
+
+                <input class="val"
+                      type="number"
+                      name="system.abilities.{{ability.key}}.value"
+                      value="{{ability.value}}"
+                      min="1"
+                      max="30" />
+              </div>
+            {{/each}}
+          </div>
+        </section>
+
+      </section>
+
+
+      {{!-- SKILLCHECKS --}}
+      <section class="tab skillchecks {{tabs.primary.skillchecks.cssClass}}" data-tab="skillchecks" data-group="primary">
+        <header class="sh-section-head">
+          <h3 class="sh-section-title">Pruebas de habilidad</h3>
+        </header>
+
+        <div class="sh-skillchecks-table">
+
+          <div class="sh-skillchecks-header">
+            <span>Habilidad</span>
+            <span>Característica</span>
+            <span>Modificador</span>
+            <span>Extras</span>
+            <span></span>
+          </div>
+
+          {{#each skillchecks as |skill|}}
+            <div class="sh-skillcheck-row">
+
+              <span class="sh-skillcheck-name">
+                {{skill.name}}
+              </span>
+
+              <span class="sh-skillcheck-ability">
+                {{skill.abilityLabel}}
+              </span>
+
+              <span class="sh-skillcheck-modifier">
+                {{numberFormat skill.modifier sign=true}}
+              </span>
+
+              <span class="sh-skillcheck-extra">
+                {{numberFormat skill.extra sign=true}}
+              </span>
+
+              <button type="button"
+                      class="sh-skillcheck-roll"
+                      data-action="rollSkillcheck"
+                      data-skill="{{skill.key}}"
+                      title="Tirar {{skill.name}}">
+                <i class="fa-solid fa-dice-d20"></i>
+              </button>
+
+            </div>
+          {{/each}}
+
+        </div>
+      </section>
+
+      {{!-- ABILITIES --}}
+      <section class="tab abilities {{tabs.primary.abilities.cssClass}}" data-tab="abilities" data-group="primary">
+
+        {{!-- REST RESOURCES --}}
+        <header class="sh-section-head">
+          <h3 class="sh-section-title">Recursos y descansos</h3>
+        </header>
+
+        <div class="sh-ability-resources">
+          {{#each abilityResources as |resource|}}
+            <div class="sh-ability-resource">
+              <span class="sh-ability-resource-label">
+                {{resource.label}}
+              </span>
+              <strong class="sh-ability-resource-value">
+                {{resource.value}}
+              </strong>
+            </div>
+          {{/each}}
+        </div>
+
+        {{!-- PASSIVE ABILITIES --}}
+        <header class="sh-section-head sh-ability-provenance-head">
+          <h3 class="sh-section-title">Habilidades pasivas</h3>
+        </header>
+
+        <div class="sh-ability-category-list sh-passive-ability-list">
+          {{#each passiveAbilities as |ability|}}
+            <article class="sh-ability-row sh-ability-row-passive">
+              <div class="sh-ability-row-info">
+                <strong>{{ability.name}}</strong>
+
+                <small>
+                  {{ability.categoryLabel}}
+                  · {{ability.activationLabel}}
+                  · {{ability.acquisitionLabel}}
+
+                  {{#if ability.sourceName}}
+                    · Fuente: {{ability.sourceName}}
+                  {{/if}}
+
+                  {{#if ability.otherSourcesLabel}}
+                    · También: {{ability.otherSourcesLabel}}
+                  {{/if}}
+
+                  {{#if ability.costsLabel}}
+                    · Coste: {{ability.costsLabel}}
+                  {{/if}}
+                </small>
+              </div>
+
+              <span class="sh-ability-row-action"
+                    title="Activación todavía no implementada">
+                <i class="fa-solid fa-dice-d20"></i>
+              </span>
+            </article>
+          {{else}}
+            <div class="sh-empty">
+              No hay habilidades pasivas.
+            </div>
+          {{/each}}
+        </div>
+
+        {{!-- ABILITIES BY PROVENANCE --}}
+        <header class="sh-section-head sh-ability-provenance-head">
+          <h3 class="sh-section-title">Habilidades por procedencia</h3>
+        </header>
+
+        <div class="sh-ability-categories">
+
+          {{#each abilityGroups as |group|}}
+            <section class="sh-ability-category">
+
+              <h3 class="sh-ability-category-title">
+                {{group.label}}
+              </h3>
+
+              <div class="sh-ability-category-list">
+
+                {{#each group.abilities as |ability|}}
+                  <article class="sh-ability-row"
+                           data-item-id="{{ability.id}}">
+
+                    <div class="sh-ability-row-info">
+                      <strong>{{ability.name}}</strong>
+
+                      <small>
+                        Tipo: {{ability.acquisitionLabel}}
+                        · Usos: {{ability.usesLabel}}
+                        {{#if ability.sourceName}}
+                          · Fuente: {{ability.sourceName}}
+                        {{/if}}
+                        {{#if ability.otherSourcesLabel}}
+                          · También: {{ability.otherSourcesLabel}}
+                        {{/if}}
+                      </small>
+                    </div>
+
+                    <span class="sh-ability-row-level">
+                      Nivel {{ability.level}}
+                    </span>
+
+                    <span class="sh-ability-row-cost">
+                      {{ability.pcCost}} PC
+                    </span>
+
+                    <span class="sh-ability-row-action"
+                          title="Activación todavía no implementada">
+                      <i class="fa-solid fa-dice-d20"></i>
+                    </span>
+
+                  </article>
+                {{else}}
+                  <div class="sh-empty">
+                    No hay habilidades en esta categoría.
+                  </div>
+                {{/each}}
+
+              </div>
+            </section>
+          {{/each}}
+
+        </div>
+      </section>
+
+      
+      {{!-- INVENTORY --}}
+      <section class="tab inventory {{tabs.primary.inventory.cssClass}}" data-tab="inventory" data-group="primary">
+        <header class="sh-section-head">
+          <h3 class="sh-section-title">Inventario</h3>
+
+          <button type="button"
+                  class="sh-action"
+                  data-action="createGear">
+            <i class="fa-solid fa-plus"></i>
+            <span>Añadir</span>
+          </button>
+        </header>
+
+        {{!-- INVENTORY CATEGORY TABS --}}
+        <nav class="sh-inventory-tabs" data-group="inventoryCategory">
+          {{#each tabs.inventoryCategory as |tab|}}
+            <button type="button"
+                    class="sh-inventory-tab {{#if tab.active}}active{{/if}}"
+                    data-tab="{{tab.id}}"
+                    data-group="inventoryCategory"
+                    data-action="vttforgeTab">
+              {{tab.label}}
+            </button>
+          {{/each}}
+        </nav>
+
+        {{!-- CATEGORY CONTENT --}}
+        {{#each inventoryCategories as |category|}}
+          <section class="tab sh-inventory-panel {{lookup (lookup ../tabs.inventoryCategory category.key) "cssClass"}}"
+                  data-tab="{{category.key}}"
+                  data-group="inventoryCategory">
+
+            {{#if category.items.length}}
+              <div class="sh-inventory-table">
+
+                <div class="sh-inventory-header">
+                  <span>Nombre</span>
+                  <span>Descripción / Tipo</span>
+                  <span>Cantidad</span>
+                  <span>Peso</span>
+                  <span></span>
+                </div>
+
+                {{#each category.items as |item|}}
+                  <article class="sh-item sh-inventory-row"
+                          data-item-id="{{item.id}}"
+                          draggable="true">
+
+                    <div class="sh-inventory-name">
+                      <div class="sh-item-ico">
+                        {{#if item.img}}
+                          <img src="{{item.img}}" alt="{{item.name}}" />
+                        {{else}}
+                          <i class="fa-solid fa-box"></i>
+                        {{/if}}
+                      </div>
+
+                      <strong>{{item.name}}</strong>
+                    </div>
+
+                    <div class="sh-inventory-description">
+                      {{#if item.description}}
+                        {{{item.description}}}
+                      {{else}}
+                        <span class="muted">{{item.categoryLabel}}</span>
+                      {{/if}}
+
+                      {{#if item.isEquipment}}
+                        <span class="sh-tag">{{item.status}}</span>
+                      {{/if}}
+                    </div>
+
+                    {{#if ../../isEditable}}
+                      <label class="sh-inventory-number">
+                        <input type="number"
+                              class="sh-item-quantity"
+                              value="{{item.quantity}}"
+                              min="0"
+                              step="1" />
+                      </label>
+
+                      <label class="sh-inventory-number">
+                        <input type="number"
+                              class="sh-item-weight"
+                              value="{{item.weight}}"
+                              min="0"
+                              step="0.1" />
+                      </label>
+                    {{else}}
+                      <span class="sh-inventory-value">×{{item.quantity}}</span>
+                      <span class="sh-inventory-value">{{numberFormat item.weight}} lb</span>
+                    {{/if}}
+
+                    <div class="sh-inventory-actions">
+                      <button type="button"
+                              class="sh-inventory-view"
+                              data-action="openItem"
+                              title="Ver y editar">
+                        <i class="fa-solid fa-eye"></i>
+                      </button>
+
+                      {{#if ../../isEditable}}
+                        {{#if item.isEquipment}}
+                          <button type="button"
+                                  class="sh-inventory-equipment"
+                                  data-action="toggleEquipment"
+                                  title="{{item.status}}">
+                            <i class="fa-solid fa-shield-halved"></i>
+                          </button>
+                        {{/if}}
+
+                        <button type="button"
+                                class="sh-inventory-save"
+                                data-action="updateItemDetails"
+                                title="Guardar cantidad y peso">
+                          <i class="fa-solid fa-floppy-disk"></i>
+                        </button>
+
+                        <button type="button"
+                                class="sh-item-delete"
+                                data-action="deleteItem"
+                                title="Eliminar del inventario">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      {{/if}}
+                    </div>
+
+                  </article>
+                {{/each}}
+              </div>
+            {{else}}
+              <div class="sh-empty">
+                No hay elementos en esta categoría.
+              </div>
+            {{/if}}
+
+            {{#if category.note}}
+              <div class="sh-inventory-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>{{category.note}}</span>
+              </div>
+            {{/if}}
+
+          </section>
+        {{/each}}
+
+        <div class="sh-drop">
+          <div class="lbl">Arrastrá objetos aquí</div>
+          <div class="sub">Podés añadir objetos desde la interfaz de Foundry o desde compendios.</div>
+        </div>
+
+      </section>
+
+
+    {{!-- FOOTER --}}
+    <footer class="sh-foot">
+      <span class="nm">GLORIOSO</span>
+      <span>Character Sheet</span>
+    </footer>
+
+  </main>
+</div>
