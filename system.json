@@ -1,0 +1,76 @@
+{
+  "id": "glorioso",
+  "type": "system",
+  "title": "Guía Gloriosa",
+  "description": "A Foundry v14+ system built with VTTForgePorque todo árbol tiene sus raíces, y toda estrella nació del vacío espacial. ¡Bienvenidos al compendio glorioso de Starfinder!",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [{ "name": "Actor Default" }],
+  "esmodules": ["main.mjs"],
+  "styles": [{ "src": "styles/main.css" }],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
+
+  "packs": [
+    {
+      "name": "species",
+      "label": "Especies",
+      "path": "packs/species",
+      "type": "Item",
+      "system": "glorioso"
+    },
+    {
+      "name": "abilities",
+      "label": "Habilidades",
+      "path": "packs/abilities",
+      "type": "Item",
+      "system": "glorioso"
+    }
+  ],
+
+  "documentTypes": {
+    "Actor": {
+      "character": {
+        "htmlFields": ["biography"]
+      }
+    },
+    "Item": {
+      "gear": {
+        "htmlFields": ["description"]
+      },
+      "ability": {
+        "htmlFields": ["description"]
+      },
+      "weapon": {
+        "htmlFields": ["description"]
+      },
+      "armor": {
+        "htmlFields": ["description"]
+      },
+      "species": {
+        "htmlFields": ["description"]
+      }
+    }
+  },
+  
+  "grid": {
+    "type": 1,
+    "distance": 5,
+    "units": "ft",
+    "diagonals": 0
+  },
+  "primaryTokenAttribute": "health",
+  "secondaryTokenAttribute": "power",
+  "flags": {
+    "hotReload": {
+      "extensions": ["css", "hbs", "json"],
+      "paths": ["styles", "templates", "lang"]
+    },
+    "glorioso": {
+      "needsMigrationVersion": "0.1.0",
+      "compatibleMigrationVersion": "0.0.0"
+    }
+  }
+}

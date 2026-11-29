@@ -1,0 +1,66 @@
+{
+  "TYPES.Actor.character": "Character",
+  "TYPES.Item.gear": "Gear",
+  "TYPES.Item.ability": "Ability",
+  "TYPES.Item.weapon": "Weapon",
+  "TYPES.Item.armor": "Armor",
+
+  "GLORIOSO.Sheet.Species.title": "Species",
+  "GLORIOSO.Sheet.Species.traits": "Traits",
+  "GLORIOSO.Sheet.Species.choices": "Choices",
+
+  "GLORIOSO.Sheet.Ability.title": "Ability",
+  "GLORIOSO.Sheet.Weapon.title": "Weapon",
+  "GLORIOSO.Sheet.Armor.title": "Armor",
+
+  "GLORIOSO.System.title": "Guía Gloriosa",
+  "GLORIOSO.System.description": "A Foundry v14+ system built with VTTForgePorque todo árbol tiene sus raíces, y toda estrella nació del vacío espacial. ¡Bienvenidos al compendio glorioso de Starfinder!",
+
+  "GLORIOSO.Sheet.Character.title": "Character",
+  "GLORIOSO.Sheet.Gear.title": "Gear",
+  "GLORIOSO.Sheet.NamePlaceholder": "Name…",
+  "GLORIOSO.Sheet.Level": "LV",
+  "GLORIOSO.Sheet.AbilityScores": "Ability scores",
+  "GLORIOSO.Sheet.Inventory": "Inventory",
+  "GLORIOSO.Sheet.Biography": "Biography",
+  "GLORIOSO.Sheet.NewGear": "New gear",
+  "GLORIOSO.Sheet.NewGearName": "New Gear",
+  "GLORIOSO.Sheet.NoGear": "No gear yet — drag items here or click New gear.",
+  "GLORIOSO.Sheet.Delete": "Delete",
+
+  "GLORIOSO.Sheet.Quick.HP": "HP",
+  "GLORIOSO.Sheet.Quick.AC": "AC",
+  "GLORIOSO.Sheet.Quick.SPD": "SPD",
+  "GLORIOSO.Sheet.Quick.INIT": "INIT",
+
+  "GLORIOSO.Sheet.Tabs.abilities": "Abilities",
+  "GLORIOSO.Sheet.Tabs.inventory": "Inventory",
+  "GLORIOSO.Sheet.Tabs.spells": "Spells",
+  "GLORIOSO.Sheet.Tabs.biography": "Biography",
+  "GLORIOSO.Sheet.Tabs.details": "Details",
+  "GLORIOSO.Sheet.Tabs.description": "Description",
+  "GLORIOSO.Sheet.Spells": "Spells",
+  "GLORIOSO.Sheet.SpellsEmpty": "Spells slot reserved for a follow-up release.",
+
+  "GLORIOSO.Sheet.Roll.label": "Roll",
+  "GLORIOSO.Sheet.Roll.flavor": "{ability} check",
+  "GLORIOSO.Sheet.Drop.label": "Drop item to add",
+  "GLORIOSO.Sheet.Drop.rejected": "Cannot drop {type} items here — only gear is accepted.",
+
+  "GLORIOSO.Ability.str": "Strength",
+  "GLORIOSO.Ability.dex": "Dexterity",
+  "GLORIOSO.Ability.con": "Constitution",
+  "GLORIOSO.Ability.int": "Intelligence",
+  "GLORIOSO.Ability.wis": "Wisdom",
+  "GLORIOSO.Ability.cha": "Charisma",
+
+  "GLORIOSO.Gear.Quantity": "Quantity",
+  "GLORIOSO.Gear.Weight": "Weight (lb)",
+  "GLORIOSO.Gear.Kind.label": "Kind",
+  "GLORIOSO.Gear.Kind.equipped": "equipped",
+  "GLORIOSO.Gear.Kind.valued": "valued",
+  "GLORIOSO.Gear.Kind.stowed": "stowed",
+
+  "GLORIOSO.Settings.showTutorial.name": "Show tutorial",
+  "GLORIOSO.Settings.showTutorial.hint": "Display the welcome banner on world load."
+}

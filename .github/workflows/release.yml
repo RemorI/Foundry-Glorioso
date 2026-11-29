@@ -1,57 +1,79 @@
-name: System Release
+name: Release
 
 on:
-  workflow_dispatch:
-    inputs:
-      system:
-        description: System
-        required: true
-        type: choice
-        options:
-          - pf2e
-          - sf2e
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - uses: pnpm/setup@v3
+      - name: Resolve version from tag
+        id: version
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          version="${REF#v}"
+          # Git allows surprising characters in tag names. Reject anything
+          # that isn't a strict semver-ish identifier so downstream node -e
+          # / shell interpolations can't be turned into command injection
+          # by a malicious tag push.
+          if ! [[ "$version" =~ ^[0-9A-Za-z._+-]+$ ]]; then
+            echo "Refusing tag with unsafe characters: $version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # No `version` here: package.json's `packageManager` is the one source,
+      # and the action fails when both are set.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v4
         with:
-          cache: true
+          node-version: 26
 
+      - run: pnpm install
+
+      - name: Sync manifest version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+
+      # `vttforge build` emits dist/ and zips it in one step. The plugin
+      # writes the two release URLs into the manifest before the zip is made,
+      # so the archive carries them.
       - name: Build
-        run: 'pnpm build --system=${{ inputs.system }}'
-
-      - name: Build JSON packs
-        run: 'pnpm build:packs:json --system=${{ inputs.system }}'
-
-      - name: Update Manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+          PKG_ID: 'glorioso'
+          VTTFORGE_MANIFEST_URL: https://github.com/${{ github.repository }}/releases/latest/download/system.json
         run: |
-          SYSTEM_VERSION=$(grep -oP '(?<="version": ")[^"]+' dist/${{ inputs.system }}/system.json | tr -d '\n')
-          perl -pi -E "s|latest/download/${{ inputs.system }} \\.zip|download/$SYSTEM_VERSION/${{ inputs.system }}.zip|" dist/${{ inputs.system }}/system.json
-          echo "systemVersion=$SYSTEM_VERSION" >> $GITHUB_ENV
+          export VTTFORGE_DOWNLOAD_URL="https://github.com/$REPO/releases/download/v$VERSION/$PKG_ID-{version}.zip"
+          pnpm build
 
-      - name: Zip Files
-        working-directory: './dist/${{ inputs.system }}'
-        run: zip -r ./system.zip ./*
-
-      - name: Zip JSON Assets
-        working-directory: ./json-assets
-        run: |
-          cp -r ../static/lang/ ./
-          zip -r ./json-assets.zip ./*
-
-      - name: Create Version Release
-        id: create_version_release
-        uses: ncipollo/release-action@v1
+      - name: Create GitHub Release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PKG_ID: 'glorioso'
+        uses: softprops/action-gh-release@v2
         with:
-          name: '${{ env.systemVersion }} (${{ inputs.system }})'
-          allowUpdates: false
-          draft: false
-          prerelease: false
-          token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "./dist/${{ inputs.system }}/system.json,./dist/${{ inputs.system }}/system.zip,./json-assets/json-assets.zip"
-          tag: '${{ inputs.system }}-${{ env.systemVersion }}'
+          files: |
+            ${{ env.PKG_ID }}-${{ env.VERSION }}.zip
+            dist/system.json
+          generate_release_notes: true
+          body: |
+            ## Foundry installation
+
+            Install via Foundry's setup wizard with this manifest URL:
+
+            ```
+            https://github.com/${{ github.repository }}/releases/latest/download/system.json
+            ```

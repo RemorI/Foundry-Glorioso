@@ -1,0 +1,266 @@
+
+{{!-- Ability sheet — independent ability Item. --}}
+<div class="sheet-body-root">
+
+  <header class="sheet-header">
+    <img class="sh-portrait" src="{{item.img}}" alt="{{item.name}}" data-edit="img" />
+    <input type="text" name="name" value="{{item.name}}"
+           placeholder="{{localize 'GLORIOSO.Sheet.NamePlaceholder'}}" />
+  </header>
+
+  <nav class="sheet-tabs" data-group="primary">
+    {{#each tabs as |tab|}}
+      <button type="button" class="item {{tab.cssClass}}"
+              data-tab="{{tab.id}}"
+              data-group="primary"
+              data-action="vttforgeTab"
+              title="{{localize tab.label}}">
+        {{#if tab.icon}}<i class="{{tab.icon}}"></i>{{/if}}
+        <span>{{localize tab.label}}</span>
+      </button>
+    {{/each}}
+  </nav>
+
+  <section class="sheet-body">
+
+    {{!-- DETAILS --}}
+    <section class="tab details {{tabs.details.cssClass}}"
+             data-tab="details" data-group="primary">
+
+      <div class="field">
+        <label>Categoría</label>
+        <select name="system.category">
+          {{selectOptions categoryOptions selected=system.category}}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Activación</label>
+        <select name="system.activation.type">
+          <option value="passive" {{#if (eq system.activation.type "passive")}}selected{{/if}}>Pasiva</option>
+          <option value="action" {{#if (eq system.activation.type "action")}}selected{{/if}}>Acción</option>
+          <option value="bonusAction" {{#if (eq system.activation.type "bonusAction")}}selected{{/if}}>Acción adicional</option>
+          <option value="reaction" {{#if (eq system.activation.type "reaction")}}selected{{/if}}>Reacción</option>
+          <option value="free" {{#if (eq system.activation.type "free")}}selected{{/if}}>Libre</option>
+          <option value="special" {{#if (eq system.activation.type "special")}}selected{{/if}}>Especial</option>
+        </select>
+      </div>
+
+      {{!-- REQUIREMENTS --}}
+      <section class="ability-editor-section">
+        <header class="ability-editor-header">
+          <h3>Requisitos</h3>
+          <button type="button" data-action="addRequirement">
+            <i class="fa-solid fa-plus"></i>
+            Añadir requisito
+          </button>
+        </header>
+
+        {{#if requirementRows.length}}
+          {{#each requirementRows as |requirement|}}
+            <article class="ability-editor-row" data-index="{{requirement.index}}">
+
+              <div class="field">
+                <label>Tipo</label>
+                <select name="system.requirements.{{requirement.index}}.type">
+                  {{selectOptions ../requirementTypes selected=requirement.type}}
+                </select>
+              </div>
+
+              {{#unless (eq requirement.type "level")}}
+                {{#unless (eq requirement.type "other")}}
+                  <div class="field">
+                    <label>Clave / identificador</label>
+                    <input type="text"
+                           name="system.requirements.{{requirement.index}}.key"
+                           value="{{requirement.key}}"
+                           placeholder="Ej. str, athletics, darkvision" />
+                  </div>
+                {{/unless}}
+              {{/unless}}
+
+              {{#unless (eq requirement.type "other")}}
+                <div class="field">
+                  <label>Operador</label>
+                  <select name="system.requirements.{{requirement.index}}.operator">
+                    {{selectOptions ../requirementOperators selected=requirement.operator}}
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Tipo de valor</label>
+                  <select name="system.requirements.{{requirement.index}}.valueType">
+                    {{selectOptions ../requirementValueTypes selected=requirement.valueType}}
+                  </select>
+                </div>
+
+                {{#if (eq requirement.valueType "number")}}
+                  <div class="field">
+                    <label>Valor numérico</label>
+                    <input type="number"
+                           name="system.requirements.{{requirement.index}}.numberValue"
+                           value="{{requirement.numberValue}}" />
+                  </div>
+                {{/if}}
+
+                {{#if (eq requirement.valueType "string")}}
+                  <div class="field">
+                    <label>Valor de texto</label>
+                    <input type="text"
+                           name="system.requirements.{{requirement.index}}.stringValue"
+                           value="{{requirement.stringValue}}" />
+                  </div>
+                {{/if}}
+
+                {{#if (eq requirement.valueType "boolean")}}
+                  <div class="field">
+                    <label>Valor</label>
+                    <select name="system.requirements.{{requirement.index}}.booleanValue">
+                      <option value="true" {{#if requirement.booleanValue}}selected{{/if}}>Sí</option>
+                      <option value="false" {{#unless requirement.booleanValue}}selected{{/unless}}>No</option>
+                    </select>
+                  </div>
+                {{/if}}
+              {{/unless}}
+
+              <div class="field">
+                <label>Descripción</label>
+                <input type="text"
+                       name="system.requirements.{{requirement.index}}.description"
+                       value="{{requirement.description}}"
+                       placeholder="Descripción opcional" />
+              </div>
+
+              <button type="button"
+                      data-action="removeRequirement"
+                      data-index="{{requirement.index}}"
+                      title="Eliminar requisito">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+
+            </article>
+          {{/each}}
+        {{else}}
+          <p class="hint">Esta capacidad no tiene requisitos.</p>
+        {{/if}}
+      </section>
+
+      {{!-- COSTS --}}
+      <section class="ability-editor-section">
+        <header class="ability-editor-header">
+          <h3>Costes</h3>
+          <button type="button" data-action="addCost">
+            <i class="fa-solid fa-plus"></i>
+            Añadir coste
+          </button>
+        </header>
+
+        {{#if costRows.length}}
+          {{#each costRows as |cost|}}
+            <article class="ability-editor-row" data-index="{{cost.index}}">
+
+              <div class="field">
+                <label>Tipo de coste</label>
+                <select name="system.costs.{{cost.index}}.type">
+                  {{selectOptions ../costTypes selected=cost.type}}
+                </select>
+              </div>
+
+              {{#if (eq cost.type "resource")}}
+                <div class="field">
+                  <label>Recurso</label>
+                  <select name="system.costs.{{cost.index}}.resourceId">
+                    {{selectOptions cost.resourceOptions selected=cost.resourceId}}
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Modalidad</label>
+                  <select name="system.costs.{{cost.index}}.amountType">
+                    {{selectOptions ../costAmountTypes selected=cost.amountType}}
+                  </select>
+                </div>
+
+                {{#if (eq cost.amountType "number")}}
+                  <div class="field">
+                    <label>Cantidad</label>
+                    <input type="number"
+                           name="system.costs.{{cost.index}}.amount"
+                           value="{{cost.amount}}"
+                           min="0" />
+                  </div>
+                {{/if}}
+
+                {{#if (eq cost.amountType "chosen")}}
+                  <div class="field">
+                    <label>Mínimo</label>
+                    <input type="number"
+                           name="system.costs.{{cost.index}}.minimum"
+                           value="{{cost.minimum}}"
+                           min="0" />
+                  </div>
+
+                  <div class="field">
+                    <label>Máximo</label>
+                    <input type="number"
+                           name="system.costs.{{cost.index}}.maximum"
+                           value="{{cost.maximum}}"
+                           min="0" />
+                  </div>
+                {{/if}}
+              {{/if}}
+
+              {{#if (eq cost.type "uses")}}
+                <div class="field">
+                  <label>Cantidad de usos</label>
+                  <input type="number"
+                         name="system.costs.{{cost.index}}.amount"
+                         value="{{cost.amount}}"
+                         min="1" />
+                </div>
+              {{/if}}
+
+              {{#if (eq cost.type "other")}}
+                <div class="field">
+                  <label>Descripción del coste</label>
+                  <input type="text"
+                         name="system.costs.{{cost.index}}.description"
+                         value="{{cost.description}}"
+                         placeholder="Describe el coste" />
+                </div>
+              {{/if}}
+
+              <button type="button"
+                      data-action="removeCost"
+                      data-index="{{cost.index}}"
+                      title="Eliminar coste">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+
+            </article>
+          {{/each}}
+        {{else}}
+          <p class="hint">Esta capacidad no tiene costes.</p>
+        {{/if}}
+      </section>
+
+    </section>
+
+    {{!-- DESCRIPTION --}}
+    <section class="tab description {{tabs.description.cssClass}}"
+             data-tab="description" data-group="primary">
+      {{#if isEditable}}
+        <prose-mirror name="system.description"
+                      button="true"
+                      editable="{{isEditable}}"
+                      toggled="false"
+                      value="{{system.description}}">
+          {{{enrichedDescription}}}
+        </prose-mirror>
+      {{else}}
+        <div class="description-readonly">{{{enrichedDescription}}}</div>
+      {{/if}}
+    </section>
+
+  </section>
+</div>

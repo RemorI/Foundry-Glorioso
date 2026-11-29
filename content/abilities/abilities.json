@@ -1,0 +1,175 @@
+
+{
+  "abilities": [
+    {
+      "contentId": "ability.darkvision",
+      "name": "Visión en la oscuridad",
+      "type": "ability",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "category": "senses",
+        "tags": ["vision", "passive"],
+        "description": "Puedes ver en la oscuridad.",
+        "requirements": [],
+        "activation": {
+          "type": "passive"
+        },
+        "costs": [],
+        "effects": [
+          {
+            "id": "darkvision-sense",
+            "kind": "capability",
+            "target": "senses.darkvision",
+            "operation": "grant",
+            "valueType": "boolean",
+            "numberValue": null,
+            "stringValue": null,
+            "booleanValue": true,
+            "priority": 0
+          }
+        ],
+        "scaling": [],
+        "resourcesGranted": [],
+        "choices": [],
+        "grants": []
+      }
+    },
+    {
+      "contentId": "ability.nanocyte.defensive-dispersion",
+      "name": "Dispersión Defensiva",
+      "type": "ability",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "category": "defense",
+        "tags": ["nanocyte", "reaction", "damage-reduction"],
+        "description": "Cuando recibes daño, puedes gastar 1 nanito como reacción para reducir el daño recibido en una cantidad igual a tu nivel de personaje más tu modificador de Constitución.",
+        "requirements": [],
+        "activation": {
+          "type": "reaction",
+          "trigger": "Cuando recibes daño."
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "resourceId": "nanites",
+            "amountType": "number",
+            "amount": 1,
+            "minimum": null,
+            "maximum": null,
+            "description": "Gasta 1 nanito."
+          }
+        ],
+        "effects": [],
+        "scaling": [],
+        "resourcesGranted": [],
+        "choices": [],
+        "grants": []
+      }
+    },
+    {
+      "contentId": "ability.nanocyte.nanite-surge",
+      "name": "Oleada de Nanitos",
+      "type": "ability",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "category": "utility",
+        "tags": ["nanocyte", "resource"],
+        "description": "Obtienes una reserva de nanitos cuyo máximo equivale a la mitad de tu nivel de personaje más tu modificador de Constitución. Recuperas todos los nanitos al completar un descanso largo.",
+        "requirements": [],
+        "activation": {
+          "type": "passive"
+        },
+        "costs": [],
+        "effects": [],
+        "scaling": [],
+        "resourcesGranted": [
+          {
+            "id": "nanites",
+            "name": "Nanitos",
+            "description": "Reserva de nanitos disponible para utilizar las capacidades de Nanocito.",
+            "maximum": {
+              "type": "sum",
+              "value": null,
+              "ability": "",
+              "multiplier": null,
+              "divisor": null,
+              "terms": [
+                {
+                  "type": "characterLevel",
+                  "value": null,
+                  "ability": "",
+                  "multiplier": 0.5,
+                  "divisor": 1
+                },
+                {
+                  "type": "abilityModifier",
+                  "value": null,
+                  "ability": "con",
+                  "multiplier": 1,
+                  "divisor": 1
+                }
+              ]
+            },
+            "recovery": [
+              {
+                "trigger": "longRest",
+                "amountType": "all",
+                "amount": null,
+                "formula": {
+                  "type": "constant",
+                  "value": 0,
+                  "ability": "",
+                  "multiplier": null,
+                  "divisor": null,
+                  "terms": []
+                },
+                "description": "Recuperas todos los nanitos."
+              }
+            ]
+          }
+        ],
+        "choices": [],
+        "grants": []
+      }
+    },
+    {
+      "contentId": "ability.witchwarper.paradigm-shift",
+      "name": "Cambio de Paradigma",
+      "type": "ability",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "category": "utility",
+        "tags": ["witchwarper", "reality", "choice"],
+        "description": "Aprendes paradigmas que te permiten alterar la realidad. Cada utilización cuesta 1 punto de realidad. La cantidad de paradigmas que aprendes y los niveles en que los obtienes están determinados por la progresión de tu clase.",
+        "requirements": [],
+        "activation": {
+          "type": "special"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "resourceId": "reality-points",
+            "amountType": "number",
+            "amount": 1,
+            "minimum": null,
+            "maximum": null,
+            "description": "Gasta 1 punto de realidad al utilizar un paradigma."
+          }
+        ],
+        "effects": [],
+        "scaling": [],
+        "resourcesGranted": [],
+        "choices": [
+          {
+            "id": "paradigms",
+            "name": "Paradigmas",
+            "groupId": "witchwarper-paradigms",
+            "count": 2,
+            "description": "Elige dos paradigmas disponibles."
+          }
+        ],
+        "grants": []
+      }
+    }
+  ]
+}
